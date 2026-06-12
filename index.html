@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC Superstore - Executive Decision Dashboard</title>
+    <meta name="description" content="ABC Superstore interactive executive decision dashboard with multi-dimensional filtering over Snowflake sales data.">
+    <link rel="stylesheet" href="styles.css">
+    <!-- ApexCharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body>
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="dashboard-title">
+            <h1>ABC Superstore Dashboard</h1>
+            <div class="dashboard-subtitle">Executive Decision Panel • Connected to Snowflake Database</div>
+        </div>
+        <div class="btn-reset-container">
+            <button class="btn-reset" id="btn-clear-all" title="Clear all active filters" aria-label="Clear all active filters">Clear All Filters</button>
+        </div>
+    </div>
+
+    <!-- Main Grid Layout -->
+    <div class="dashboard-grid">
+        <!-- Left Sidebar: Region & Category -->
+        <div class="filter-pane" id="left-sidebar">
+            <!-- Region Filter -->
+            <div class="filter-section">
+                <div class="filter-title">Region</div>
+                <div class="filter-buttons" id="region-buttons">
+                    <button class="filter-btn" data-filter="region" data-value="Central">Central</button>
+                    <button class="filter-btn" data-filter="region" data-value="East">East</button>
+                    <button class="filter-btn" data-filter="region" data-value="South">South</button>
+                    <button class="filter-btn" data-filter="region" data-value="West">West</button>
+                </div>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="filter-section">
+                <div class="filter-title">Category</div>
+                <div class="filter-buttons" id="category-buttons" style="max-height: 380px; overflow-y: auto; padding-right: 4px;">
+                    <button class="filter-btn" data-filter="category" data-value="Accessories">Accessories</button>
+                    <button class="filter-btn" data-filter="category" data-value="Appliances">Appliances</button>
+                    <button class="filter-btn" data-filter="category" data-value="Art">Art</button>
+                    <button class="filter-btn" data-filter="category" data-value="Binders">Binders</button>
+                    <button class="filter-btn" data-filter="category" data-value="Bookcases">Bookcases</button>
+                    <button class="filter-btn" data-filter="category" data-value="Chairs">Chairs</button>
+                    <button class="filter-btn" data-filter="category" data-value="Copiers">Copiers</button>
+                    <button class="filter-btn" data-filter="category" data-value="Envelopes">Envelopes</button>
+                    <button class="filter-btn" data-filter="category" data-value="Fasteners">Fasteners</button>
+                    <button class="filter-btn" data-filter="category" data-value="Furnishings">Furnishings</button>
+                    <button class="filter-btn" data-filter="category" data-value="Labels">Labels</button>
+                    <button class="filter-btn" data-filter="category" data-value="Machines">Machines</button>
+                    <button class="filter-btn" data-filter="category" data-value="Paper">Paper</button>
+                    <button class="filter-btn" data-filter="category" data-value="Phones">Phones</button>
+                    <button class="filter-btn" data-filter="category" data-value="Storage">Storage</button>
+                    <button class="filter-btn" data-filter="category" data-value="Supplies">Supplies</button>
+                    <button class="filter-btn" data-filter="category" data-value="Tables">Tables</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Central Panel: KPIs & Charts -->
+        <div class="content-panel">
+            <!-- KPI Cards Grid -->
+            <div class="kpi-row">
+                <div class="kpi-card" id="kpi-sales">
+                    <div class="kpi-value" id="kpi-sales-val">$429.65K</div>
+                    <div class="kpi-label">Sales</div>
+                </div>
+                <div class="kpi-card" id="kpi-profit">
+                    <div class="kpi-value" id="kpi-profit-val">$60.3K</div>
+                    <div class="kpi-label">Profit</div>
+                </div>
+                <div class="kpi-card" id="kpi-quantity">
+                    <div class="kpi-value" id="kpi-quantity-val">6744</div>
+                    <div class="kpi-label">Quantity</div>
+                </div>
+                <div class="kpi-card" id="kpi-discount">
+                    <div class="kpi-value" id="kpi-discount-val">$262.33</div>
+                    <div class="kpi-label">Discount</div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <!-- Top 10 City by Sales -->
+                <div class="chart-card col-7">
+                    <div class="chart-header">
+                        <div class="chart-title">Top 10 City by Sales</div>
+                    </div>
+                    <div class="chart-body">
+                        <div id="city-sales-chart"></div>
+                    </div>
+                </div>
+
+                <!-- Sales by Region Donut -->
+                <div class="chart-card col-5">
+                    <div class="chart-header">
+                        <div class="chart-title">Sales by Region</div>
+                    </div>
+                    <div class="chart-body">
+                        <div id="region-sales-chart"></div>
+                    </div>
+                </div>
+
+                <!-- Top 7 Sub-Category by Sales -->
+                <div class="chart-card col-6">
+                    <div class="chart-header">
+                        <div class="chart-title">Top 7 Sub-Category by Sales</div>
+                    </div>
+                    <div class="chart-body">
+                        <div id="subcat-sales-chart"></div>
+                    </div>
+                </div>
+
+                <!-- Top 7 States by Sales -->
+                <div class="chart-card col-6">
+                    <div class="chart-header">
+                        <div class="chart-title">Top 7 States by Sales</div>
+                    </div>
+                    <div class="chart-body">
+                        <div id="state-sales-chart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SQL & Connection Tab Pane -->
+            <div class="integration-panel">
+                <div class="tabs-header">
+                    <button class="tab-btn active" id="tab-btn-sql" onclick="switchTab('sql')">Snowflake SQL Joins</button>
+                    <button class="tab-btn" id="tab-btn-connect" onclick="switchTab('connect')">Database Connection Credentials</button>
+                </div>
+
+                <!-- SQL Query Tab -->
+                <div class="tab-content active" id="tab-content-sql">
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">
+                        SQL query executed on your Snowflake instance to fetch the aggregated transaction records:
+                    </p>
+                    <div class="code-container">
+<pre style="margin: 0; white-space: pre-wrap;">
+SELECT 
+    s.product_id,
+    s.sales,
+    s.quantity,
+    s.discount,
+    s.profit,
+    s.segment,
+    s.ship_mode,
+    p.category
+FROM sales_master s
+INNER JOIN product_master p 
+    ON s.product_id = p.product_id;
+</pre>
+                    </div>
+                </div>
+
+                <!-- Connection Config Tab -->
+                <div class="tab-content" id="tab-content-connect">
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">
+                        These connection parameters are loaded from your local `.env` configuration file to fetch Snowflake records in real-time.
+                    </p>
+                    <div class="snowflake-form">
+                        <div class="form-group">
+                            <label>Account</label>
+                            <input type="text" class="form-input" id="sf-account-display" readonly value="KLWIQNR-DM35590">
+                        </div>
+                        <div class="form-group">
+                            <label>User</label>
+                            <input type="text" class="form-input" id="sf-user-display" readonly value="ANOOPSNL2026">
+                        </div>
+                        <div class="form-group">
+                            <label>Warehouse</label>
+                            <input type="text" class="form-input" id="sf-wh-display" readonly value="CLT_AI_TEST">
+                        </div>
+                        <div class="form-group">
+                            <label>Database</label>
+                            <input type="text" class="form-input" id="sf-db-display" readonly value="CLT__TEST_1">
+                        </div>
+                        <div class="form-group">
+                            <label>Schema</label>
+                            <input type="text" class="form-input" id="sf-schema-display" readonly value="CLT_SCHEMA">
+                        </div>
+                        <div class="form-group">
+                            <label>Role</label>
+                            <input type="text" class="form-input" id="sf-role-display" readonly value="PUBLIC">
+                        </div>
+                    </div>
+                    <button class="btn-test" id="btn-test-conn" onclick="simulateTest()">Test Connection</button>
+                    <span id="test-status" style="margin-left: 12px; font-size: 0.8rem; font-weight: 600;"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar: Ship Mode & Segment -->
+        <div class="filter-pane" id="right-sidebar">
+            <!-- Ship Mode Filter -->
+            <div class="filter-section">
+                <div class="filter-title">Ship Mode</div>
+                <div class="filter-buttons" id="ship-buttons">
+                    <button class="filter-btn" data-filter="ship_mode" data-value="First Class">First Class</button>
+                    <button class="filter-btn" data-filter="ship_mode" data-value="Same Day">Same Day</button>
+                    <button class="filter-btn" data-filter="ship_mode" data-value="Second Class">Second Class</button>
+                    <button class="filter-btn" data-filter="ship_mode" data-value="Standard Class">Standard Class</button>
+                </div>
+            </div>
+
+            <!-- Segment Filter -->
+            <div class="filter-section">
+                <div class="filter-title">Segment</div>
+                <div class="filter-buttons" id="segment-buttons">
+                    <button class="filter-btn" data-filter="segment" data-value="Consumer">Consumer</button>
+                    <button class="filter-btn" data-filter="segment" data-value="Corporate">Corporate</button>
+                    <button class="filter-btn" data-filter="segment" data-value="Home Office">Home Office</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Script -->
+    <script src="dashboard.js"></script>
+</body>
+</html>
